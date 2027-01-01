@@ -10,6 +10,8 @@ set -euo pipefail
 
 # UI
 cd ui
+# npm ci's own cleanup can fail with ENOTEMPTY on a large existing install.
+rm -rf node_modules
 npm ci --prefer-offline --no-audit --no-fund
 npm run typecheck
 npm run build
