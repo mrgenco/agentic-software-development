@@ -53,7 +53,16 @@ If 504 errors show up after a dependency change, restart the server with `npx re
 
 Spring Boot 4.2.1 with Maven: Spring Web MVC, Spring Security, Spring Data JPA and the PostgreSQL driver. Base package is `com.example.mrg`. Run from `api/`, using the wrapper (`mvn` is not installed globally):
 
+The build needs **JDK 27** (`java.version` in `pom.xml`). If the shell's default JDK is older, Maven fails with `release version 27 not supported`, so set it first:
+
 ```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 27)
+```
+
+Tests and startup both need the local database running (Docker):
+
+```bash
+docker compose up -d --wait                     # PostgreSQL 17 on localhost:5433
 ./mvnw spring-boot:run                          # start on port 8080
 ./mvnw clean test                               # all tests
 ./mvnw test -Dtest=MrgApplicationTests          # one test class
@@ -65,6 +74,5 @@ Spring Boot 4.2.1 with Maven: Spring Web MVC, Spring Security, Spring Data JPA a
 
 Only the application class and a `contextLoads` test exist: no controllers, entities, repositories or security configuration.
 
-- **Java version mismatch.** `pom.xml` sets `java.version` to 27, but the default JDK in the shell is 26, so Maven fails with `release version 27 not supported`. Either point `JAVA_HOME` at a JDK 27 or pass `-Djava.version=26`. Use `clean` when switching, because classes already compiled for 27 in `target/` are otherwise reused and fail with an unsupported class file version.
-- **No datasource is configured.** `application.properties` only sets the application name, so startup and `contextLoads` fail with `Failed to configure a DataSource` until `spring.datasource.*` points at a PostgreSQL database. No embedded database is on the classpath.
+- **Database:** `compose.yaml` runs the `mrg-postgres` container with a `mrg` database (port 5433, throwaway credentials that match `application.properties`). Tests use this same database; no embedded database or Testcontainers, by choice.
 - **Security is on Spring Boot's defaults:** every endpoint requires authentication (user `user`, password printed at startup) and CSRF protection is enabled. Calls from the UI will need a `SecurityFilterChain`, plus CORS or a dev proxy.

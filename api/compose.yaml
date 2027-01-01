@@ -1,0 +1,24 @@
+# Local development database. Start it with `docker compose up -d --wait`.
+# The credentials are throwaway values and the port is only open to this machine.
+name: mrg
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mrg-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mrg
+      POSTGRES_USER: mrg
+      POSTGRES_PASSWORD: mrg
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'mrg', '-d', 'mrg']
+      interval: 2s
+      retries: 30
+
+volumes:
+  postgres-data:
