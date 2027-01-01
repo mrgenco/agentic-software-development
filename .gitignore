@@ -9,3 +9,7 @@
 # Personal Claude Code settings (shared .claude/settings.json is committed)
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Software factory runtime state
+/factory/jobs/
+/.worktrees/
