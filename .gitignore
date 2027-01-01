@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Personal Claude Code settings (shared .claude/settings.json is committed)
+.claude/settings.local.json
+CLAUDE.local.md
