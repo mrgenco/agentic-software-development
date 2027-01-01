@@ -4,8 +4,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CssBaseline from '@mui/material/CssBaseline';
-import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -13,10 +11,34 @@ import AppTheme from '~/shared-theme/AppTheme';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
-export default function SignIn(props: { disableCustomTheme?: boolean }) {
+// The template's compact inputs leave no room for a floating label, so the
+// label sits above the field and the helper text lines up with it.
+const fieldSlotProps = {
+  inputLabel: { shrink: true, sx: { position: 'static', transform: 'none' } },
+  formHelperText: { sx: { mx: 0 } },
+} as const;
+
+export default function SignIn() {
   const [emailError, setEmailError] = React.useState('');
   const [passwordError, setPasswordError] = React.useState('');
   const [submitted, setSubmitted] = React.useState(false);
+  const [invalidField, setInvalidField] = React.useState<{
+    input: 'email' | 'password';
+  } | null>(null);
+  const emailRef = React.useRef<HTMLInputElement>(null);
+  const passwordRef = React.useRef<HTMLInputElement>(null);
+
+  // After a failed submit, focus the first invalid field once its error has
+  // rendered, so screen readers announce the label, invalid state and error.
+  React.useEffect(() => {
+    if (!invalidField) return;
+    const input = (invalidField.input === 'email' ? emailRef : passwordRef)
+      .current;
+    if (!input) return;
+    // Refocusing an already focused field announces nothing, so leave it first.
+    if (document.activeElement === input) input.blur();
+    input.focus();
+  }, [invalidField]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -33,13 +55,15 @@ export default function SignIn(props: { disableCustomTheme?: boolean }) {
 
     setEmailError(nextEmailError);
     setPasswordError(nextPasswordError);
+    if (nextEmailError) setInvalidField({ input: 'email' });
+    else if (nextPasswordError) setInvalidField({ input: 'password' });
 
     // Placeholder: replace with the API login call once the backend is connected.
     setSubmitted(!nextEmailError && !nextPasswordError);
   };
 
   return (
-    <AppTheme {...props}>
+    <AppTheme>
       <CssBaseline enableColorScheme />
       <Stack
         component="main"
@@ -74,36 +98,32 @@ export default function SignIn(props: { disableCustomTheme?: boolean }) {
             onSubmit={handleSubmit}
             sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
           >
-            <FormControl>
-              <FormLabel htmlFor="email" required error={Boolean(emailError)}>
-                Email
-              </FormLabel>
-              <TextField
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                fullWidth
-                error={Boolean(emailError)}
-                helperText={emailError}
-              />
-            </FormControl>
-            <FormControl>
-              <FormLabel htmlFor="password" required error={Boolean(passwordError)}>
-                Password
-              </FormLabel>
-              <TextField
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                fullWidth
-                error={Boolean(passwordError)}
-                helperText={passwordError}
-              />
-            </FormControl>
+            <TextField
+              id="email"
+              name="email"
+              label="Email"
+              type="email"
+              autoComplete="email"
+              required
+              fullWidth
+              inputRef={emailRef}
+              error={Boolean(emailError)}
+              helperText={emailError}
+              slotProps={fieldSlotProps}
+            />
+            <TextField
+              id="password"
+              name="password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              required
+              fullWidth
+              inputRef={passwordRef}
+              error={Boolean(passwordError)}
+              helperText={passwordError}
+              slotProps={fieldSlotProps}
+            />
             <Button type="submit" variant="contained" fullWidth>
               Sign in
             </Button>
